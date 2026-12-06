@@ -8,6 +8,11 @@ on:
         required: false
         type: string
         default: ''
+      extra_conan_args:
+        description: 'Extra arguments passed to the conan build command (e.g. per-package settings such as "-s botan/*:compiler.cppstd=20")'
+        required: false
+        type: string
+        default: ''
 
 jobs:
   build:
@@ -61,5 +66,9 @@ jobs:
 
       - name: Build
         shell: bash
+        env:
+          EXTRA_CONAN_ARGS: ${{ inputs.extra_conan_args }}
         run: |
-          conan build . -o with_tests=True --build=missing
+          # Disable globbing so that patterns such as 'botan/*' are passed as is
+          set -f
+          conan build . -o with_tests=True --build=missing $EXTRA_CONAN_ARGS
